@@ -1,0 +1,42 @@
+name: trend-brain
+
+on:
+  schedule:
+    - cron: "30 0 * * *"      # रोज़ सुबह 6:00 बजे (IST), लंबे वीडियो से 2 घंटे पहले
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trend-brain
+  cancel-in-progress: false
+
+jobs:
+  trends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: चैनल-वार ट्रेंड रिसर्च
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_REFRESH_TOKEN_FACT: ${{ secrets.YT_REFRESH_TOKEN_FACT }}
+          YT_REFRESH_TOKEN_CRICKET: ${{ secrets.YT_REFRESH_TOKEN_CRICKET }}
+        run: python trend_brain.py
+      - name: नई रिपोर्ट repo में सेव करो
+        run: |
+          git config user.name "trend-brain"
+          git config user.email "trend-brain@users.noreply.github.com"
+          git add trends.json channel_report.json trend_report.md || true
+          git diff --cached --quiet || { git commit -m "trend update"; git pull --rebase; git push; }
