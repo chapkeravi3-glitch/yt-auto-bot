@@ -86,7 +86,7 @@ jobs:
           YT_REFRESH_TOKEN_FACT: ${{ secrets.YT_REFRESH_TOKEN_FACT }}
           YT_REFRESH_TOKEN_CRICKET: ${{ secrets.YT_REFRESH_TOKEN_CRICKET }}
           NOUPLOAD: ${{ (github.event_name == 'workflow_dispatch' && !inputs.upload) && '--no-upload' || '' }}
-        run: python main.py --channel "${{ matrix.channel }}" --type "${{ needs.plan.outputs.type }}" $NOUPLOAD
+        run: python run_with_trends.py --channel "${{ matrix.channel }}" --type "${{ needs.plan.outputs.type }}" $NOUPLOAD
 
       - name: टेस्ट वीडियो सेव करो (सिर्फ़ बिना अपलोड वाले रन में)
         if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
