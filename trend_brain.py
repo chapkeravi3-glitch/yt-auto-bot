@@ -125,7 +125,7 @@ def own_report(key, ch, token):
 def trending(token, category):
     try:
         items = yt("videos", token, part="snippet,statistics", chart="mostPopular", regionCode=REGION,
-                   videoCategoryId=category, maxResults=15).get("items", [])
+                   videoCategoryId=category or None, maxResults=15).get("items", [])
         return [f"{v['snippet']['title']} | {v['snippet']['channelTitle']} | {int(v['statistics'].get('viewCount', 0))} views"
                 for v in items]
     except Exception as e:
@@ -236,7 +236,7 @@ def main():
 
     log("== ट्रेंड की कच्ची सूची")
     gtrends = google_trends()
-    pool_yt = trending(any_token, "0") if any_token or API_KEY else []
+    pool_yt = trending(any_token, "") if any_token or API_KEY else []
     per = {}
     for k in keys:
         ch = CHANNELS[k]
