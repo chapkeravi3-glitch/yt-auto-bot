@@ -178,42 +178,100 @@ def google_trends():
 
 # ------------------------------------------------------------------ Gemini (REST)
 MODELS = list(dict.fromkeys(CFG.get("gemini_models", []) + ["gemini-flash-latest", "gemini-2.5-flash"]))
+GEM = "https://generativelanguage.googleapis.com/v1beta/models"
+_dead = set()          # जो मॉडल 404 दे चुके, उन्हें दोबारा नहीं आज़माते
+_no_think = set()      # जिनमें thinkingConfig नहीं चलता
+
+
+def list_models():
+    """Gemini से अभी चालू flash मॉडल (main.py जैसा तरीका)"""
+    try:
+        r = requests.get(GEM, params={"key": GEMINI_KEY, "pageSize": 200}, timeout=60)
+        if r.status_code != 200:
+            log(f"  मॉडल लिस्ट {r.status_code}: {r.text[:120]}")
+            return []
+        skip = ("image", "tts", "audio", "live", "embedding", "vision", "robotics", "computer",
+                "native", "thinking", "learnlm", "gemma", "aqa")
+        found = []
+        for m in r.json().get("models", []):
+            name = m.get("name", "").replace("models/", "")
+            if "generateContent" not in m.get("supportedGenerationMethods", []):
+                continue
+            if "flash" not in name or any(x in name for x in skip):
+                continue
+            ver = re.search(r"gemini-(\d+(?:\.\d+)?)", name)
+            found.append((any(x in name for x in ("preview", "exp", "-0")), "lite" in name,
+                          -(float(ver.group(1)) if ver else 0), name))
+        return [f[3] for f in sorted(found)]
+    except Exception as e:
+        log("  मॉडल लिस्ट नहीं मिली:", str(e)[:80])
+        return []
+
+
+def _try(m, prompt, json_mode, search):
+    """एक मॉडल पर कोशिश। (नतीजा, कारण); नतीजा None हो तो अगला मॉडल"""
+    why = ""
+    for attempt in range(2):
+        body = {"contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.5, "maxOutputTokens": 16000}}
+        if json_mode:
+            body["generationConfig"]["responseMimeType"] = "application/json"
+        if search:
+            body["tools"] = [{"google_search": {}}]
+        if m not in _no_think and re.search(r"gemini-(2\.5|3)", m) and "pro" not in m:
+            body["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 0}
+        try:
+            r = requests.post(f"{GEM}/{m}:generateContent", params={"key": GEMINI_KEY}, json=body, timeout=240)
+        except Exception as e:
+            why = "नेटवर्क: " + str(e)[:80]
+            time.sleep(6)
+            continue
+        if r.status_code == 400 and "think" in r.text.lower() and m not in _no_think:
+            _no_think.add(m)                       # बिना thinkingConfig के उसी मॉडल पर दोबारा
+            continue
+        if r.status_code in (429, 500, 502, 503, 504):
+            why = f"{r.status_code} {r.text[:100]}"
+            log(f"  gemini {m}: {r.status_code}, रुककर दोबारा")
+            time.sleep(8 * (attempt + 1))
+            continue
+        if r.status_code == 404:
+            _dead.add(m)
+            return None, f"404 {r.text[:100]}"
+        if r.status_code != 200:
+            return None, f"{r.status_code} {r.text[:120]}"
+        try:
+            txt = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"]).strip()
+            if json_mode:
+                txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt)
+                return json.loads(txt), ""
+            return txt, ""
+        except Exception as e:
+            why = "जवाब पढ़ने में दिक्कत: " + str(e)[:80]
+            time.sleep(4)
+    return None, why
 
 
 def gem(prompt, json_mode=False, search=False):
+    last = ""
+    tried = set()
     for m in MODELS:
-        for attempt in range(3):
-            body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.5, "maxOutputTokens": 16000}}
-            if json_mode:
-                body["generationConfig"]["responseMimeType"] = "application/json"
-            if search:
-                body["tools"] = [{"google_search": {}}]
-            if re.search(r"gemini-(2\.5|3)", m) and "pro" not in m:
-                body["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 0}
-            try:
-                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-                                  params={"key": GEMINI_KEY}, json=body, timeout=240)
-            except Exception as e:
-                log("  gemini नेटवर्क:", str(e)[:80])
-                time.sleep(8)
-                continue
-            if r.status_code in (429, 500, 502, 503, 504):
-                time.sleep(10 * (attempt + 1))
-                continue
-            if r.status_code == 400 and "think" in r.text.lower():
-                continue
-            if r.status_code != 200:
-                log(f"  gemini {m}: {r.status_code} {r.text[:120]}")
-                break
-            try:
-                txt = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"]).strip()
-                if json_mode:
-                    txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt)
-                    return json.loads(txt)
-                return txt
-            except Exception as e:
-                log("  gemini जवाब पढ़ने में दिक्कत:", str(e)[:80])
-                time.sleep(4)
+        if m in _dead:
+            continue
+        tried.add(m)
+        out, why = _try(m, prompt, json_mode, search)
+        if out is not None:
+            return out
+        last = why
+        log(f"  gemini {m} नहीं चला: {why[:140]}")
+    avail = [m for m in list_models() if m not in tried and m not in _dead]
+    log(f"  चालू मॉडल (Gemini की लिस्ट से): {avail[:5]}")
+    for m in avail[:4]:
+        out, why = _try(m, prompt, json_mode, search)
+        if out is not None:
+            log(f"  ✔ {m} चल गया। config.json के gemini_models में इसे सबसे ऊपर लिख दो")
+            return out
+        last = why
+        log(f"  gemini {m} नहीं चला: {why[:140]}")
     return None
 
 
