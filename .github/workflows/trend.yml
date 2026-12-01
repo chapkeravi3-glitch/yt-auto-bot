@@ -2,7 +2,7 @@ name: trend-brain
 
 on:
   schedule:
-    - cron: "30 0 * * *"      # रोज़ सुबह 6:00 बजे (IST), लंबे वीडियो से 2 घंटे पहले
+    - cron: "30 8 * * *"      # रोज़ दोपहर 2:00 बजे (IST): Gemini quota खुलने के बाद, शाम के Shorts से पहले
   workflow_dispatch: {}
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   trends:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,6 +27,7 @@ jobs:
       - name: चैनल-वार ट्रेंड रिसर्च
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_TREND: ${{ secrets.GEMINI_API_KEY_TREND }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
