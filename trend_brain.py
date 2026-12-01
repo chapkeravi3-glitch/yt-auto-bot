@@ -27,7 +27,7 @@ MIN_SCORE = 7
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 NOW = datetime.datetime.now(IST)
 TODAY = NOW.strftime("%d %B %Y, %A")
-GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_KEY = (os.environ.get("GEMINI_API_KEY_TREND", "").strip() or os.environ.get("GEMINI_API_KEY", "").strip())
 API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 
 
@@ -181,6 +181,7 @@ MODELS = list(dict.fromkeys(CFG.get("gemini_models", []) + ["gemini-flash-latest
 GEM = "https://generativelanguage.googleapis.com/v1beta/models"
 _dead = set()          # जो मॉडल 404 दे चुके, उन्हें दोबारा नहीं आज़माते
 _no_think = set()      # जिनमें thinkingConfig नहीं चलता
+_quota = {"hits": 0}   # कितनी बार quota ख़त्म मिला
 
 
 def list_models():
@@ -229,10 +230,13 @@ def _try(m, prompt, json_mode, search):
         if r.status_code == 400 and "think" in r.text.lower() and m not in _no_think:
             _no_think.add(m)                       # बिना thinkingConfig के उसी मॉडल पर दोबारा
             continue
-        if r.status_code in (429, 500, 502, 503, 504):
+        if r.status_code == 429:
+            _quota["hits"] += 1
+            return None, f"429 quota: {r.text[:100]}"      # quota 8 सेकंड में नहीं खुलता, दोबारा कोशिश बेकार
+        if r.status_code in (500, 502, 503, 504):
             why = f"{r.status_code} {r.text[:100]}"
             log(f"  gemini {m}: {r.status_code}, रुककर दोबारा")
-            time.sleep(8 * (attempt + 1))
+            time.sleep(10 * (attempt + 1))
             continue
         if r.status_code == 404:
             _dead.add(m)
@@ -263,6 +267,9 @@ def gem(prompt, json_mode=False, search=False):
             return out
         last = why
         log(f"  gemini {m} नहीं चला: {why[:140]}")
+        if _quota["hits"] >= 2:
+            log("  ⚠ Gemini का quota ख़त्म दिख रहा है, और मॉडल नहीं आज़माते")
+            return None
     avail = [m for m in list_models() if m not in tried and m not in _dead]
     log(f"  चालू मॉडल (Gemini की लिस्ट से): {avail[:5]}")
     for m in avail[:4]:
@@ -275,10 +282,22 @@ def gem(prompt, json_mode=False, search=False):
     return None
 
 
-def research(ch):
-    return gem(f"आज {TODAY} है। Google search से पता करो कि भारत में पिछले 48 घंटे में इस विषय में क्या सबसे ज़्यादा चल रहा है "
-               f"(ताज़ा खबर, viral चीज़ें): {ch['niche']}\n8 specific बातें दो, हर एक के साथ क्यों चल रही है और स्रोत का नाम। "
-               "सिर्फ़ वही लिखो जो search में मिला। हिंदी में।", search=True) or ""
+def news_headlines(ch):
+    """चैनल के news_queries पर Google News की ताज़ा हेडलाइन (Gemini नहीं लगता)"""
+    heads, seen = [], set()
+    for q in ch.get("news_queries", [])[:5]:
+        try:
+            r = requests.get("https://news.google.com/rss/search",
+                             params={"q": f"{q} when:2d", "hl": "hi", "gl": "IN", "ceid": "IN:hi"},
+                             headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+            for it in ET.fromstring(r.content).findall(".//item")[:6]:
+                t = (it.findtext("title") or "").strip()
+                if t and t not in seen:
+                    seen.add(t)
+                    heads.append(t)
+        except Exception as e:
+            log(f"  खबर नहीं मिली ({q}):", str(e)[:70])
+    return "\n".join(heads[:20])
 
 
 # ------------------------------------------------------------------ मुख्य
@@ -303,7 +322,7 @@ def main():
             "yt_category_trending": trending(any_token, ch.get("category", "24")) if (any_token or API_KEY) else [],
             "hot_short": sum((hot_week(any_token, q, "short") for q in qs[:2]), []),
             "hot_long": sum((hot_week(any_token, q, "long") for q in qs[:1]), []),
-            "web": research(ch),
+            "web": news_headlines(ch),
         }
         time.sleep(3)
 
@@ -318,7 +337,7 @@ def main():
                      f"इस हफ़्ते इस विषय में सबसे ज़्यादा चलने वाले Shorts:\n" + "\n".join(per[k]['hot_short'][:8]) +
                      "\nलंबे वीडियो:\n" + "\n".join(per[k]['hot_long'][:6]) +
                      "\nइस कैटेगरी की YouTube trending:\n" + "\n".join(per[k]['yt_category_trending'][:10]) +
-                     f"\nइंटरनेट search से इस विषय का ताज़ा हाल:\n{per[k]['web'][:2500]}\n")
+                     f"\nइस विषय की आज की ताज़ा खबरें (Google News):\n{per[k]['web'][:2500]}\n")
 
     prompt = f"""तुम एक सख़्त YouTube content strategist हो। आज {TODAY}। भारत का हिंदी दर्शक।
 मेरे {len(keys)} चैनल हैं। नीचे हर चैनल का विषय और नियम है, फिर आज की ट्रेंड सूचियाँ।
@@ -348,7 +367,15 @@ YouTube इंडिया की सामान्य trending (सब वि�
     log("== Gemini छँटाई")
     plan = gem(prompt, json_mode=True)
     if not plan or "channels" not in plan:
-        raise SystemExit("छँटाई नहीं बनी; पुरानी trends.json को नहीं छेड़ा")
+        log("⚠ Gemini छँटाई नहीं हुई; चैनल की अपनी niche-खोज के नतीजे सादे विकल्प की तरह रख रहे हैं")
+        plan = {"channels": {}, "dropped": [], "fallback": True}
+        for k in keys:
+            rel = []
+            for fmt, lst in (("short", per[k]["hot_short"]), ("long", per[k]["hot_long"])):
+                for line in lst[:3]:
+                    rel.append({"trend": line.split(" | ")[0], "score": MIN_SCORE, "format": fmt, "title_idea": "",
+                                "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"})
+            plan["channels"][k] = {"strategy": "", "avoid": [], "relevant": rel}
 
     # असली सुरक्षा: अंक कम हो या ट्रेंड दो चैनलों में हो तो हटाओ
     seen, out = set(), {}
@@ -365,7 +392,7 @@ YouTube इंडिया की सामान्य trending (सब वि�
         out[k] = c
 
     (ROOT / "trends.json").write_text(json.dumps(
-        {"generated_at": NOW.isoformat(timespec="minutes"), "min_score": MIN_SCORE, "channels": out,
+        {"generated_at": NOW.isoformat(timespec="minutes"), "min_score": MIN_SCORE, "fallback": bool(plan.get("fallback")), "channels": out,
          "dropped": plan.get("dropped", [])}, ensure_ascii=False, indent=1), encoding="utf-8")
     (ROOT / "channel_report.json").write_text(json.dumps(
         {"generated_at": NOW.isoformat(timespec="minutes"), "channels": reports}, ensure_ascii=False, indent=1), encoding="utf-8")
