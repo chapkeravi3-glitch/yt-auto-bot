@@ -1,18 +1,18 @@
-# ट्रेंड रिपोर्ट - 03 December 2026, Thursday
+# ट्रेंड रिपोर्ट - 04 December 2026, Friday
 
 ## Fact India
 **रणनीति:** 
 
 **कमज़ोरियाँ:**
-- औसत व्यूज़: Shorts 83, लंबे 18: अभी Shorts ज़्यादा चल रहे हैं, उन्हें बढ़ाओ
+- औसत व्यूज़: Shorts 57, लंबे 12: अभी Shorts ज़्यादा चल रहे हैं, उन्हें बढ़ाओ
 
 **आज के छँटे ट्रेंड:**
-1. [short] Astronauts of india for Gaganyaan mission.ISRO mission.Training. (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+1. [short] What If All 148 Crore Indians Made One Human Tower to Space (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
 2. [short] India is Building SpaceX (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-3. [short] Is Ram Setu Real? 😳 #shorts (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-4. [long] पूरी दुनिया भाग रही 3nm चिप के पीछे, ISRO ने जानबूझकर 180nm चिप पर क्यों किया धमाका,  नासा भी हैरान! (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-5. [long] चांद पर 200 जिंदा रहेगा इसरो का लैंडर, SSLV और 52 जासूसी सैटेलाइट पर धमाका, कांप उठा नासा! (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-6. [long] इसरो ने चंद्रयान-5 में ये क्या कर डाला, मिशन में NASA और यूरोप ने भी मारी एंट्री, चीन रूस भी हैरान! (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+3. [short] India went to Mars with a rocket that couldn't get there (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+4. [long] चांद पर 200 जिंदा रहेगा इसरो का लैंडर, SSLV और 52 जासूसी सैटेलाइट पर धमाका, कांप उठा नासा! (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+5. [long] Is NGLV no more reusable? ISRO releases new designs for NGLV and LMLV. (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+6. [long] जमीन के बाद अंतरिक्ष में रूस ने कर दिया मालामाल, भारत के लिए खोला रॉकेट टेक्नोलॉजी का खजाना! (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
 
 ## Movies
 **रणनीति:** 
@@ -21,21 +21,22 @@
 - औसत व्यूज़: Shorts 3, लंबे 2: अभी Shorts ज़्यादा चल रहे हैं, उन्हें बढ़ाओ
 
 **आज के छँटे ट्रेंड:**
-1. [short] Daddy Cool (KING Version) (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-2. [short] EETHA - Sindoor Se (Official Video) (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-3. [short] Rang Kesari (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-4. [long] Crakk: जीतेगा तो जिएगा Full Action Movie (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-5. [long] MAA SE BADHKAR SASU MAA (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-6. [long] RAID Crime Thriller Movie (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+1. [short] Rang Kesari (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+2. [short] Yeh Jodi Nahi 90s Ka Toofan Tha💪#ytshorts #viralshorts #trending #sunilshetty #attitude #dialogue (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+3. [short] EETHA - Mirch Masala (Music Video) Shraddha K, Akshara S (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+4. [long] Ranga Ranga (4K) Vaisshnav Tej & Ketika Sharma Romantic Hindi Dubbed Movie (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+5. [long] गूँगी बहु (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+6. [long] Bang Bang (2014) Full Hindi Movie (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
 
 ## Cricket
 **रणनीति:** 
 
 **आज के छँटे ट्रेंड:**
-1. [short] HOW WAS THAT NOT OUT 👀 (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-2. [short] Vaibhav Suryavanshi Kohli Se Zyada Dangerous ho gaya hai #vaibhavsuryavanshi #cricket #shorts (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-3. [short] A VERY YASHASVI CATCH! 🤯 (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+1. [short] Vaibhav Suryavanshi Kohli Se Zyada Dangerous ho gaya hai #vaibhavsuryavanshi #cricket #shorts (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+2. [short] A VERY YASHASVI CATCH! 🤯 (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+3. [short] Bowler❌ Superman Bumrah 💀 #cricket #viral (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
 4. [long] Highlights (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
-5. [long] Live: India A Vs Sri Lanka A, SEMI-FINAL, Asia Cup (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+5. [long] Kiwi Pace Rattles India! (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
+6. [long] 🔴 IND vs NZ, DAY 2, 2ND TEST, Live Match Today, Live Cricket Score Commentary, India v New Zealand (अंक 7) - इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)
 
 ## हटाए गए ट्रेंड (जाँच के लिए)
