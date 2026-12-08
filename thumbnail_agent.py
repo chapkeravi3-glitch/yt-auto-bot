@@ -13,29 +13,19 @@ Sab kuch FREE hai. Gemini fail ho (429/503) to apne-aap fallback chalta hai,
 isliye bot kabhi rukta nahi.
 
 ---------------------------------------------------------------------------
-main.py MEIN KAISE JODNA HAI  (video upload ho jaane ke baad)
+main.py MEIN JODNA  (sirf EK jagah, 2 line)
 ---------------------------------------------------------------------------
-    import thumbnail_agent as ta
+main.py me sabse neeche `if __name__ == "__main__":` ke theek upar ye 2 line:
 
-    pkg = ta.build_package(topic=topic, script=script_text, channel="fact")
-    # upload se pehle title/description/tags ke liye:
-    #   title=pkg["title"], description=pkg["description"], tags=pkg["tags"]
+    import thumbnail_agent
+    thumbnail_agent.install(sys.modules[__name__])
 
-    thumb = ta.make_thumbnail(photo_paths, pkg["thumb_text"],
-                              pkg["highlight"], "fact", "out/thumb.jpg")
-
-    # video_id milne ke baad:
-    ta.upload_thumbnail(youtube, video_id, thumb)
-
-    # agar video pehle hi upload ho chuka hai aur metadata badalna hai:
-    ta.apply_metadata(youtube, video_id, pkg)
-
-Ya ek hi call me:
-    result = ta.run_all(youtube, video_id, topic, script_text, "fact", photo_paths)
-
-Workflow me ye step jodo (Hindi font + sahi shaping ke liye):
-    - run: sudo apt-get update && sudo apt-get install -y fonts-noto-core libraqm0
-requirements.txt me:  Pillow  requests  google-api-python-client
+Bas. Iske baad bot apne-aap:
+  - script banne par title / hashtags / tags / description sudharta hai
+  - saari photo/clip me se sabse achhi chunke naya thumbnail banata hai
+  - YouTube par wahi thumbnail lagata hai (upload() pehle jaisa hi chalta hai)
+Agar kuch bhi fail ho to bot purane tareeke par chalta rahta hai.
+Font aur requirements me kuch badalna nahi hai (main.py ka font already use hota hai).
 
 Test (bina YouTube ke):
     python thumbnail_agent.py --topic "चीन की सबसे ऊँची इमारत" --channel fact --photo photo.jpg
@@ -154,6 +144,7 @@ Return ONLY JSON with these keys:
 - "highlight": ONE word taken exactly from thumb_text that deserves the accent colour
 - "hashtags": exactly 3 hashtags, specific to this topic (not generic spam), each starting with #, no spaces
 - "tags": 12 search tags (mix of Hindi and English, no # sign)
+- Use ONLY facts present in the script above. Never invent anything.
 - "description": 3 to 4 lines: first line is a hook with the main keyword, then short summary, then a call to subscribe. No hashtags inside.
 """
 
@@ -180,16 +171,19 @@ def _fallback_package(topic, channel):
     }
 
 
-def build_package(topic, script="", channel="", language="hindi"):
-    """Title, thumbnail text, hashtags, tags, description - sab ek saath."""
-    data = gemini_json(PROMPT.format(channel=channel or "general",
-                                     topic=topic, script=(script or "")[:1500]))
+def build_package(topic, script="", channel="", language="hindi", llm=None, label=None):
+    """Title, thumbnail text, hashtags, tags, description - sab ek saath.
+    llm: koi function prompt->dict (main.py ka Gemini); na ho to apna Gemini call."""
+    prompt = PROMPT.format(channel=label or channel or "general",
+                           topic=topic, script=(script or "")[:1800])
+    data = (llm or gemini_json)(prompt)
     base = _fallback_package(topic, channel)
     if isinstance(data, dict):
         for k in base:
             if data.get(k):
                 base[k] = data[k]
     pkg = base
+    pkg["from_llm"] = isinstance(data, dict) and bool(data.get("title"))
 
     # saaf-safai
     pkg["title"] = str(pkg["title"]).strip()[:95]
@@ -222,7 +216,8 @@ def build_package(topic, script="", channel="", language="hindi"):
             total += len(t) + 1
     pkg["tags"] = tags
 
-    pkg["description"] = (str(pkg["description"]).strip()
+    pkg["description_plain"] = str(pkg["description"]).strip()
+    pkg["description"] = (pkg["description_plain"]
                           + "\n\n" + " ".join(pkg["hashtags"]))[:4800]
     return pkg
 
@@ -406,6 +401,81 @@ def run_all(youtube, video_id, topic, script, channel, photo_paths,
         apply_metadata(youtube, video_id, pkg)
     pkg["thumbnail_path"] = thumb
     return pkg
+
+
+# --------------------------------------------------------------------------
+# main.py me jodne wala hook
+# --------------------------------------------------------------------------
+def install(m):
+    """main.py ke 3 function ko surakshit tareeke se badalta hai:
+    make_script (title/hashtag sudhare), build_scene (achhi photo jama kare),
+    make_thumbnail (naya thumbnail). Koi bhi dikkat aaye to purana kaam hi chalta hai."""
+    if getattr(m, "FONT", None):
+        FONT_CANDIDATES.insert(0, m.FONT)
+    orig_script, orig_scene, orig_thumb = m.make_script, m.build_scene, m.make_thumbnail
+    state = {"key": "", "pkg": None, "cands": []}
+
+    def make_script(ch, kind, models, recent, headlines, trends=None):
+        s = orig_script(ch, kind, models, recent, headlines, trends)
+        state.update(key=f"{ch.get('library_category', '')} {ch.get('name', '')}",
+                     pkg=None, cands=[])
+        try:
+            script_text = " ".join(sc.get("narration", "") for sc in s["scenes"])
+
+            def llm(prompt):
+                try:
+                    return m.gemini_json(prompt, models, 4096)
+                except Exception as e:
+                    print("  [packaging] Gemini nahi chala, purana title/hashtag rahega:",
+                          str(e)[:100], flush=True)
+                    return None
+
+            label = f"{ch.get('name', '')} - {ch.get('niche', '')}"
+            pkg = build_package(s["title"], script_text, state["key"], llm=llm, label=label)
+            if pkg["from_llm"]:
+                s["title"] = pkg["title"]
+                s["hashtags"] = pkg["hashtags"]
+                s["tags"] = pkg["tags"]
+                s["description"] = pkg["description_plain"]
+                s["thumbnail_text"] = pkg["thumb_text"]
+                print(f"  [packaging] naya title: {pkg['title']} | thumbnail: {pkg['thumb_text']} "
+                      f"| {' '.join(pkg['hashtags'])}", flush=True)
+            else:
+                pkg["thumb_text"] = s.get("thumbnail_text") or pkg["thumb_text"]
+                parts = str(pkg["thumb_text"]).split()
+                pkg["highlight"] = max(parts, key=len) if parts else ""
+            state["pkg"] = pkg
+        except Exception as e:
+            print("  [packaging] dikkat, purana tareeka chalega:", str(e)[:150], flush=True)
+        return s
+
+    def build_scene(i, media, dur, W, H, cap_png):
+        try:
+            if media and not media.get("textcard") and len(state["cands"]) < 10:
+                if media.get("kind") == "image":
+                    state["cands"].append(media["path"])
+                elif media.get("kind") == "video":
+                    fr = m.grab_frame(media["path"], m.WORK / f"tf_{i:02d}.jpg")
+                    if fr:
+                        state["cands"].append(fr)
+        except Exception:
+            pass
+        return orig_scene(i, media, dur, W, H, cap_png)
+
+    def make_thumbnail(img_path, text, out):
+        try:
+            pkg = state["pkg"] or {}
+            cands = state["cands"] or ([img_path] if (img_path and text) else [])
+            make_thumbnail_new(cands, text or pkg.get("thumb_text", ""),
+                               pkg.get("highlight", ""), state["key"], str(out))
+            print("  [packaging] naya thumbnail bana", flush=True)
+        except Exception as e:
+            print("  [packaging] naya thumbnail nahi bana, purana lagega:", str(e)[:150], flush=True)
+            orig_thumb(img_path, text, out)
+
+    make_thumbnail_new = globals()["make_thumbnail"]
+    m.make_script, m.build_scene, m.make_thumbnail = make_script, build_scene, make_thumbnail
+    print("  [packaging] thumbnail/title agent chalu", flush=True)
 
 
 # --------------------------------------------------------------------------
