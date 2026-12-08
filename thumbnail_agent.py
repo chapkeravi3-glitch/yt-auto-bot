@@ -412,6 +412,13 @@ def install(m):
     make_thumbnail (naya thumbnail). Koi bhi dikkat aaye to purana kaam hi chalta hai."""
     if getattr(m, "FONT", None):
         FONT_CANDIDATES.insert(0, m.FONT)
+    try:                                   # kai Gemini keys + dusre free AI (ai_keys.py ho to)
+        import ai_keys
+        ai_keys.install(m)
+    except ImportError:
+        pass
+    except Exception as e:
+        print("  [keys] ai_keys chalu nahi hua, purana tareeka:", str(e)[:150], flush=True)
     orig_script, orig_scene, orig_thumb = m.make_script, m.build_scene, m.make_thumbnail
     state = {"key": "", "pkg": None, "cands": []}
 
