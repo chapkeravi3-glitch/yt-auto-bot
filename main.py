@@ -888,7 +888,8 @@ def main():
     used_topics.setdefault(args.channel, []).append(s["title"])
     used_topics[args.channel] = used_topics[args.channel][-100:]
     USED.write_text(json.dumps(used_topics, ensure_ascii=False, indent=1), encoding="utf-8")
-
+import thumbnail_agent
+thumbnail_agent.install(sys.modules[__name__])
 
 if __name__ == "__main__":
     try:
