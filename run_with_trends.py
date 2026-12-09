@@ -3,6 +3,9 @@
 run_with_trends.py - main.py को बिना छेड़े चलाता है, पर हर चैनल को सिर्फ़ उसी के विषय के छँटे हुए ट्रेंड और आज की रणनीति देता है।
 auto.yml में `python main.py ...` की जगह `python run_with_trends.py ...` चलता है (वही arguments)।
 trends.json न मिले या 3 दिन से पुरानी हो तो बेमेल ट्रेंड नहीं दिए जाते; चैनल अपनी खबरों/themes से बनाता है।
+
+नया: थंबनेल/टाइटल/हैशटैग एजेंट (thumbnail_agent.py) और कई Gemini keys (ai_keys.py) यहीं से जुड़ते हैं,
+इसलिए main.py में कुछ जोड़ना ज़रूरी नहीं।
 """
 import sys
 import json
@@ -12,6 +15,13 @@ from pathlib import Path
 import main as M
 
 ROOT = Path(__file__).parent
+
+# थंबनेल/टाइटल/हैशटैग एजेंट + कई Gemini keys। कुछ भी दिक्कत हो तो बोट पुराने तरीक़े से चलता रहता है
+try:
+    import thumbnail_agent
+    thumbnail_agent.install(M)
+except Exception as e:
+    M.log(f"  [packaging] एजेंट चालू नहीं हुआ, पुराना तरीक़ा चलेगा: {str(e)[:150]}")
 
 
 def arg(name):
