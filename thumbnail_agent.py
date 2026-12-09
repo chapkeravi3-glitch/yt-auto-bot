@@ -410,6 +410,9 @@ def install(m):
     """main.py ke 3 function ko surakshit tareeke se badalta hai:
     make_script (title/hashtag sudhare), build_scene (achhi photo jama kare),
     make_thumbnail (naya thumbnail). Koi bhi dikkat aaye to purana kaam hi chalta hai."""
+    if getattr(m, "_packaging_installed", False):      # do baar jodne par bhi ek hi baar chale
+        return
+    m._packaging_installed = True
     if getattr(m, "FONT", None):
         FONT_CANDIDATES.insert(0, m.FONT)
     try:                                   # kai Gemini keys + dusre free AI (ai_keys.py ho to)
