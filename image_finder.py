@@ -1075,3 +1075,34 @@ def pick_media(queries, visual_en, orient, work, i, used, want_video=True,
             return m
     return _ai_pick(queries, entities, orient, work, i, used, anchors, generic, web_search,
                     library, category, ctx, block, tags, ai)
+# ---------- तेज़ Gemini फ़ोटो-जाँच ----------
+_old_ai_choose = ai_choose
+_real_post = requests.post
+_fails = [0]
+
+
+def _quick_post(url, **kw):
+    if _fails[0] >= 3:
+        raise RuntimeError("Gemini जाँच छोड़ी")
+    kw["timeout"] = 45
+    kw["json"]["generationConfig"]["maxOutputTokens"] = 2000
+    try:
+        r = _real_post(url, **kw)
+    except Exception:
+        _fails[0] += 1
+        raise
+    if r.status_code in (429, 500, 502, 503, 504):
+        _fails[0] += 1
+    elif r.status_code == 200:
+        _fails[0] = 0
+    return r
+
+
+def ai_choose(cands, ai):
+    if _fails[0] >= 3:
+        return None
+    requests.post = _quick_post
+    try:
+        return _old_ai_choose(cands, ai)
+    finally:
+        requests.post = _real_post
