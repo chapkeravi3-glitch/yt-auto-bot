@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-20T20:13+05:30",
+ "generated_at": "2026-12-21T23:33+05:30",
  "min_score": 7,
  "fallback": true,
  "channels": {
@@ -22,21 +22,21 @@
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": "2.5 KM வானில் ISRO போட்ட 5,250 kg விண்கலம்! 😱 Gaganyaan Secret",
+     "trend": "A Space Station Was Falling, and India Was Under Its Path",
      "score": 7,
      "format": "short",
      "title_idea": "",
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": "Space Vaarta on \"Building Your House on the Moon\" by Dr. T. P. Das",
+     "trend": "India Just Built What America Feared The Most",
      "score": 7,
      "format": "long",
      "title_idea": "",
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": "India Just Built What America Feared The Most",
+     "trend": "Space Vaarta on \"Building Your House on the Moon\" by Dr. T. P. Das",
      "score": 7,
      "format": "long",
      "title_idea": "",
@@ -77,21 +77,21 @@
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": "Kishkindhapuri (2026) South Hindi Dubbed Crime Thriller Movie",
+     "trend": "Hungama 2 Superhit Hindi Comedy Movie",
      "score": 7,
      "format": "long",
      "title_idea": "",
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": "BLAST",
+     "trend": " Laila Majnu (लैला मजनू)",
      "score": 7,
      "format": "long",
      "title_idea": "",
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": "THUNDER",
+     "trend": "A Thursday Suspense Thriller Bollywood Hindi Movie",
      "score": 7,
      "format": "long",
      "title_idea": "",
@@ -104,14 +104,14 @@
    "avoid": [],
    "relevant": [
     {
-     "trend": "Just Kohli Things! 👑  Only Virat Kohli Can Do This! 🤣❤️ #viratkohli #shorts #indvssl",
+     "trend": "Virat Kohli vs Gautam Gambhir 🤣🔥💀 #viratkohli #gautamgambhir #cricket #funny #relatable #shorts #ipl",
      "score": 7,
      "format": "short",
      "title_idea": "",
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": "VIRAT KOHLI’s 87th century!!🎉😭❤️",
+     "trend": "Just Kohli Things! 👑  Only Virat Kohli Can Do This! 🤣❤️ #viratkohli #shorts #indvssl",
      "score": 7,
      "format": "short",
      "title_idea": "",
@@ -125,13 +125,6 @@
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": "Live: India Vs Sri Lanka, 1st ODI, 2026 Series",
-     "score": 7,
-     "format": "long",
-     "title_idea": "",
-     "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
-    },
-    {
      "trend": "🔴 LIVE: IPL Auction 2027",
      "score": 7,
      "format": "long",
@@ -140,6 +133,13 @@
     },
     {
      "trend": "Live: India Vs Sri Lanka, 2nd ODI, 2026 Series",
+     "score": 7,
+     "format": "long",
+     "title_idea": "",
+     "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
+    },
+    {
+     "trend": "🔴 LIVE: Tata IPL Player Auction 2027",
      "score": 7,
      "format": "long",
      "title_idea": "",
