@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T23:33+05:30",
+ "generated_at": "2026-12-22T21:30+05:30",
  "min_score": 7,
  "fallback": true,
  "channels": {
@@ -29,6 +29,13 @@
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
+     "trend": "Science and Technology 2026",
+     "score": 7,
+     "format": "long",
+     "title_idea": "",
+     "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
+    },
+    {
      "trend": "India Just Built What America Feared The Most",
      "score": 7,
      "format": "long",
@@ -41,13 +48,6 @@
      "format": "long",
      "title_idea": "",
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
-    },
-    {
-     "trend": "S-TALKS",
-     "score": 7,
-     "format": "long",
-     "title_idea": "",
-     "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     }
    ]
   },
@@ -56,14 +56,14 @@
    "avoid": [],
    "relevant": [
     {
-     "trend": "KING",
+     "trend": "Gabbar Singh",
      "score": 7,
      "format": "short",
      "title_idea": "",
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": "Gabbar Singh",
+     "trend": "Golmaal 5",
      "score": 7,
      "format": "short",
      "title_idea": "",
@@ -84,7 +84,7 @@
      "why": "इस हफ़्ते इस विषय की खोज में सबसे ज़्यादा देखा गया (Gemini छँटाई उपलब्ध नहीं थी)"
     },
     {
-     "trend": " Laila Majnu (लैला मजनू)",
+     "trend": "A Piano Tune Exposed A Cold Blooded Killer! 💀",
      "score": 7,
      "format": "long",
      "title_idea": "",
