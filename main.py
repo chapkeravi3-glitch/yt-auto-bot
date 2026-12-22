@@ -7,6 +7,7 @@ main.py - यूट्यूब ऑटो वीडियो बॉट (शॉ�
   2. ज़्यादातर सीन में असली वीडियो क्लिप (image_finder.py से), बाकी में HD फ़ोटो
   3. आवाज़ स्मूथ: हर सीन की शुरू/आख़िर की चुप्पी कटती है और पूरी आवाज़ एक सतत ट्रैक बनती है
   4. Gemini की "thinking" बंद, ताकि लॉन्ग स्क्रिप्ट बीच में कटे नहीं
+  5. upgrade.py जुड़ा है: तेज़ कट वाली एडिटिंग + खिलाड़ी/इंसान का प्रोफ़ाइल शॉट
 
 चलाने का तरीका:
     python main.py --channel fact --type short
@@ -890,6 +891,13 @@ def main():
     USED.write_text(json.dumps(used_topics, ensure_ascii=False, indent=1), encoding="utf-8")
 import thumbnail_agent
 thumbnail_agent.install(sys.modules[__name__])
+
+# ---- upgrade.py: तेज़ कट + प्रोफ़ाइल शॉट (फ़ाइल न मिले तो बिना इसके पुराना तरीका चलेगा) ----
+try:
+    import upgrade
+    upgrade.install(sys.modules[__name__])
+except Exception as _e:
+    log(f"[warn] upgrade.py नहीं जुड़ा, पुराना तरीका चलेगा: {str(_e)[:120]}")
 
 if __name__ == "__main__":
     try:
