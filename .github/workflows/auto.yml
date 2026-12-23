@@ -2,7 +2,7 @@ name: YT Auto
 
 on:
   schedule:
-    - cron: "30 12 * * *"   # रोज़ शॉर्ट्स, शाम 6:00 बजे (IST)
+    - cron: "30 12 * * *"   # रोज़ शाम 6:00 बजे (IST): एक दिन सामान्य शॉर्ट, अगले दिन क्रिकेट/मूवीज़ पर स्टैट एडिट
     - cron: "30 2 */2 * *"  # हर 2 दिन में लॉन्ग, सुबह 8:00 बजे (IST)
   workflow_dispatch:
     inputs:
@@ -12,8 +12,12 @@ on:
         default: all
       type:
         type: choice
-        options: [short, long]
+        options: [short, long, stat]
         default: short
+      person:
+        description: "सिर्फ़ stat के लिए: किसकी वीडियो (English नाम, जैसे Virat Kohli). खाली छोड़ो तो अपने-आप चुनेगा"
+        type: string
+        default: ""
       upload:
         type: boolean
         default: true
@@ -30,7 +34,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.p.outputs.matrix }}
-      type: ${{ steps.p.outputs.type }}
     steps:
       - id: p
         env:
@@ -39,15 +42,31 @@ jobs:
           IN_TYPE: ${{ inputs.type }}
           IN_CH: ${{ inputs.channel }}
         run: |
+          mk() {
+            out=""
+            for pair in "$@"; do
+              c="${pair%%:*}"; t="${pair##*:}"
+              out="$out{\"channel\":\"$c\",\"type\":\"$t\"},"
+            done
+            echo "{\"include\":[${out%,}]}"
+          }
           if [ "$EVENT" = "workflow_dispatch" ]; then
-            TYPE="$IN_TYPE"; CH="$IN_CH"
+            if [ "$IN_CH" = "all" ]; then CHS="fact movies cricket"; else CHS="$IN_CH"; fi
+            PAIRS=""
+            for c in $CHS; do PAIRS="$PAIRS $c:$IN_TYPE"; done
+            M=$(mk $PAIRS)
+          elif [ "$SCHEDULE" = "30 2 */2 * *" ]; then
+            M=$(mk fact:long movies:long cricket:long)
           else
-            if [ "$SCHEDULE" = "30 2 */2 * *" ]; then TYPE=long; else TYPE=short; fi
-            CH=all
+            DOY=$((10#$(date -u +%j)))
+            if [ $((DOY % 2)) -eq 1 ]; then
+              M=$(mk fact:short movies:short cricket:short)
+            else
+              M=$(mk fact:short movies:stat cricket:stat)
+            fi
           fi
-          if [ "$CH" = "all" ]; then M='["fact","movies","cricket"]'; else M="[\"$CH\"]"; fi
+          echo "$M"
           echo "matrix=$M" >> "$GITHUB_OUTPUT"
-          echo "type=$TYPE" >> "$GITHUB_OUTPUT"
 
   run:
     needs: plan
@@ -56,8 +75,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 1
-      matrix:
-        channel: ${{ fromJson(needs.plan.outputs.matrix) }}
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,13 +102,31 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_REFRESH_TOKEN_FACT: ${{ secrets.YT_REFRESH_TOKEN_FACT }}
           YT_REFRESH_TOKEN_CRICKET: ${{ secrets.YT_REFRESH_TOKEN_CRICKET }}
+          STAT_PERSON: ${{ inputs.person }}
+          RUN_TYPE: ${{ matrix.type }}
+          RUN_CH: ${{ matrix.channel }}
+          EVENT: ${{ github.event_name }}
           NOUPLOAD: ${{ (github.event_name == 'workflow_dispatch' && !inputs.upload) && '--no-upload' || '' }}
-        run: python run_with_trends.py --channel "${{ matrix.channel }}" --type "${{ needs.plan.outputs.type }}" $NOUPLOAD
+        run: |
+          if [ "$RUN_TYPE" = "stat" ]; then
+            if [ "$EVENT" = "workflow_dispatch" ]; then
+              python stat_video.py --channel "$RUN_CH" --person "$STAT_PERSON" $NOUPLOAD
+            else
+              python stat_video.py --channel "$RUN_CH" $NOUPLOAD || {
+                echo "⚠ स्टैट एडिट नहीं बना, आज सामान्य शॉर्ट बना रहे हैं"
+                python run_with_trends.py --channel "$RUN_CH" --type short $NOUPLOAD
+              }
+            fi
+          else
+            python run_with_trends.py --channel "$RUN_CH" --type "$RUN_TYPE" $NOUPLOAD
+          fi
 
       - name: टेस्ट वीडियो सेव करो (सिर्फ़ बिना अपलोड वाले रन में)
         if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
