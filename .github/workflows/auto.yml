@@ -2,7 +2,7 @@ name: YT Auto
 
 on:
   schedule:
-    - cron: "30 12 * * *"   # रोज़ शाम 6:00 बजे (IST): एक दिन सामान्य शॉर्ट, अगले दिन क्रिकेट/मूवीज़ पर स्टैट एडिट
+    - cron: "30 12 * * *"   # रोज़ शाम 6:00 बजे (IST): सामान्य शॉर्ट
     - cron: "30 2 */2 * *"  # हर 2 दिन में लॉन्ग, सुबह 8:00 बजे (IST)
   workflow_dispatch:
     inputs:
@@ -15,7 +15,7 @@ on:
         options: [short, long, stat]
         default: short
       person:
-        description: "सिर्फ़ stat के लिए: किसकी वीडियो (English नाम, जैसे Virat Kohli). खाली छोड़ो तो अपने-आप चुनेगा"
+        description: "सिर्फ़ stat के लिए: किसकी वीडियो (English नाम). खाली छोड़ो तो अपने-आप चुनेगा"
         type: string
         default: ""
       upload:
@@ -58,12 +58,7 @@ jobs:
           elif [ "$SCHEDULE" = "30 2 */2 * *" ]; then
             M=$(mk fact:long movies:long cricket:long)
           else
-            DOY=$((10#$(date -u +%j)))
-            if [ $((DOY % 2)) -eq 1 ]; then
-              M=$(mk fact:short movies:short cricket:short)
-            else
-              M=$(mk fact:short movies:stat cricket:stat)
-            fi
+            M=$(mk fact:short movies:short cricket:short)
           fi
           echo "$M"
           echo "matrix=$M" >> "$GITHUB_OUTPUT"
@@ -112,18 +107,11 @@ jobs:
           STAT_PERSON: ${{ inputs.person }}
           RUN_TYPE: ${{ matrix.type }}
           RUN_CH: ${{ matrix.channel }}
-          EVENT: ${{ github.event_name }}
           NOUPLOAD: ${{ (github.event_name == 'workflow_dispatch' && !inputs.upload) && '--no-upload' || '' }}
         run: |
           if [ "$RUN_TYPE" = "stat" ]; then
-            if [ "$EVENT" = "workflow_dispatch" ]; then
-              python stat_video.py --channel "$RUN_CH" --person "$STAT_PERSON" $NOUPLOAD
-            else
-              python stat_video.py --channel "$RUN_CH" $NOUPLOAD || {
-                echo "⚠ स्टैट एडिट नहीं बना, आज सामान्य शॉर्ट बना रहे हैं"
-                python run_with_trends.py --channel "$RUN_CH" --type short $NOUPLOAD
-              }
-            fi
+            rm -f music/kids*
+            python stat_video.py --channel "$RUN_CH" --person "$STAT_PERSON" $NOUPLOAD
           else
             python run_with_trends.py --channel "$RUN_CH" --type "$RUN_TYPE" $NOUPLOAD
           fi
