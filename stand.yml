@@ -1,0 +1,66 @@
+name: Stand Video
+on:
+  schedule:
+    - cron: "30 10 * * *"
+  workflow_dispatch:
+    inputs:
+      upload:
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: yt-auto
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        channel: [fact, movies, cricket]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core libraqm0 libfribidi0
+          pip install -r requirements.txt numpy
+      - name: स्टैंड वीडियो
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_REFRESH_TOKEN_FACT: ${{ secrets.YT_REFRESH_TOKEN_FACT }}
+          YT_REFRESH_TOKEN_CRICKET: ${{ secrets.YT_REFRESH_TOKEN_CRICKET }}
+          NOUPLOAD: ${{ (github.event_name == 'workflow_dispatch' && !inputs.upload) && '--no-upload' || '' }}
+        run: |
+          rm -f music/kids*
+          python stat_video.py --channel "${{ matrix.channel }}" $NOUPLOAD
+      - if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ matrix.channel }}
+          path: out/
+          retention-days: 3
+      - name: टॉपिक सेव करो
+        run: |
+          git config user.name "yt-auto-bot"
+          git config user.email "yt-auto-bot@users.noreply.github.com"
+          [ -f used_topics.json ] && git add used_topics.json || true
+          git diff --cached --quiet || { git commit -m "stand topics update"; git pull --rebase --autostash; git push; }
