@@ -1,4 +1,5 @@
-name: Stand Video
+env:
+  PYTHONPATH: .name: Stand Video
 on:
   schedule:
     - cron: "30 10 * * *"
