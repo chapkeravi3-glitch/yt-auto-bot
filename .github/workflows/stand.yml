@@ -4,6 +4,10 @@ on:
     - cron: "30 10 * * *"
   workflow_dispatch:
     inputs:
+      channel:
+        type: choice
+        options: [all, fact, movies, cricket]
+        default: all
       upload:
         type: boolean
         default: false
@@ -20,7 +24,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        channel: [fact, movies, cricket]
+        channel: ${{ fromJson((inputs.channel && inputs.channel != 'all') && format('["{0}"]', inputs.channel) || '["fact","movies","cricket"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
