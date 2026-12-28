@@ -1,10 +1,12 @@
 env:
-  PYTHONPATH: .name: YT Auto
+  PYTHONPATH: .
+
+name: YT Auto
 
 on:
   schedule:
-    - cron: "30 12 * * *"   # रोज़ शाम 6:00 बजे (IST): सामान्य शॉर्ट
-    - cron: "30 2 */2 * *"  # हर 2 दिन में लॉन्ग, सुबह 8:00 बजे (IST)
+    - cron: "30 12 * * *"
+    - cron: "30 2 */2 * *"
   workflow_dispatch:
     inputs:
       channel:
@@ -16,7 +18,7 @@ on:
         options: [short, long, stat]
         default: short
       person:
-        description: "सिर्फ़ stat के लिए: किसकी वीडियो (English नाम). खाली छोड़ो तो अपने-आप चुनेगा"
+        description: "सिर्फ़ stat के लिए English नाम, खाली छोड़ सकते हैं"
         type: string
         default: ""
       upload:
@@ -61,7 +63,6 @@ jobs:
           else
             M=$(mk fact:short movies:short cricket:short)
           fi
-          echo "$M"
           echo "matrix=$M" >> "$GITHUB_OUTPUT"
 
   run:
@@ -76,20 +77,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-
-      - name: सिस्टम पैकेज
-        run: |
+      - run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-core libraqm0 libfribidi0
-
-      - name: Python पैकेज
-        run: pip install -r requirements.txt
-
+          pip install -r requirements.txt
       - name: वीडियो बनाओ और अपलोड करो
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -116,16 +111,13 @@ jobs:
           else
             python run_with_trends.py --channel "$RUN_CH" --type "$RUN_TYPE" $NOUPLOAD
           fi
-
-      - name: टेस्ट वीडियो सेव करो (सिर्फ़ बिना अपलोड वाले रन में)
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
+      - if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
         uses: actions/upload-artifact@v4
         with:
           name: video-${{ matrix.channel }}
           path: out/
           retention-days: 3
-
-      - name: इस्तेमाल हुए टॉपिक सेव करो
+      - name: टॉपिक सेव करो
         if: success()
         run: |
           git config user.name "yt-auto-bot"
