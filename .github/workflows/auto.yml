@@ -1,4 +1,5 @@
-name: YT Auto
+env:
+  PYTHONPATH: .name: YT Auto
 
 on:
   schedule:
