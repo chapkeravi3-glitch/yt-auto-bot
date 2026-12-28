@@ -1,8 +1,7 @@
-"""फ़ोटो सुधार: चेहरा न कटे, चौड़ी फ़ोटो पूरी दिखे, स्टैंड वीडियो में बेमेल फ़ोटो न लगे।
+"""फ़ोटो सुधार: चेहरा न कटे, और स्टैंड वीडियो के लिए सही फ़ोटो कई जगह से खोजे।
 workflow में PYTHONPATH: . होने पर Python इसे अपने-आप चलाता है।"""
 import base64
 import io
-import json
 import os
 import shutil
 import subprocess
@@ -10,6 +9,7 @@ import sys
 
 _rmtree = shutil.rmtree
 _detector = None
+UA = {"User-Agent": "yt-auto-bot/1.0 (https://github.com/chapkeravi3-glitch/yt-auto-bot)"}
 
 
 def _faces(im):
@@ -44,10 +44,10 @@ def smart(im, W, H, top=None):
     from PIL import Image, ImageEnhance, ImageFilter
     im = im.convert("RGB")
     ratio = (im.width / im.height) / (W / H)
-    kept = min(ratio, 1 / ratio)                      # सीधे काटने पर फ़ोटो का कितना हिस्सा बचेगा
+    kept = min(ratio, 1 / ratio)
     faces = _faces(im)
     scale = max(W / im.width, H / im.height)
-    cw, ch = W / scale, H / scale                     # मूल फ़ोटो में काटने की खिड़की
+    cw, ch = W / scale, H / scale
     box = None
     if faces:
         box = (min(f[0] for f in faces), min(f[1] for f in faces),
@@ -70,7 +70,7 @@ def smart(im, W, H, top=None):
 
 
 def _matches(path, subject):
-    """Gemini से पूछता है कि फ़ोटो विषय से मेल खाती है या नहीं। जाँच न हो पाए तो True"""
+    """Gemini की जाँच: True = सही, False = बेमेल या जाँच नहीं हो पाई"""
     try:
         import requests
         from PIL import Image
@@ -78,26 +78,78 @@ def _matches(path, subject):
         im.thumbnail((640, 640))
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=85)
-        try:
-            with open("config.json", encoding="utf-8") as f:
-                models = json.load(f).get("gemini_models", ["gemini-2.5-flash"])
-        except Exception:
-            models = ["gemini-2.5-flash"]
-        ask = (f'This photo is meant to illustrate "{subject}" in a video. Answer NO if it clearly shows '
-               "something else, or is mainly a logo, map, chart, signature or text. Otherwise YES. "
-               "One word only.")
+        keys = (os.environ.get("GEMINI_API_KEYS", "") + "," + os.environ.get("GEMINI_API_KEY", ""))
+        keys = [k.strip() for k in keys.replace("\n", ",").split(",") if k.strip()]
+        ask = (f'Is this a photograph that fits "{subject}"? Answer NO for unrelated things, '
+               "advertisements, banners, collages, logos or large text. Reply only YES or NO.")
         body = {"contents": [{"parts": [{"text": ask}, {"inline_data": {
             "mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}}]}]}
-        for model in models[:3]:
-            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                              params={"key": os.environ["GEMINI_API_KEY"].strip()}, json=body, timeout=60)
-            if r.status_code == 200:
-                parts = r.json()["candidates"][0]["content"]["parts"]
-                return not "".join(p.get("text", "") for p in parts).strip().upper().startswith("NO")
-        print("  [photo_fix] फ़ोटो जाँच नहीं हो पाई (Gemini)", flush=True)
+        for key in keys[:3]:
+            for model in ("gemini-2.5-flash", "gemini-flash-latest"):
+                r = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    params={"key": key}, json=body, timeout=60)
+                if r.status_code == 200:
+                    parts = r.json()["candidates"][0]["content"]["parts"]
+                    return "".join(p.get("text", "") for p in parts).strip().upper().startswith("YES")
+                print(f"  [photo_fix] जाँच नहीं हुई: {model} {r.status_code}", flush=True)
     except Exception as e:
-        print(f"  [photo_fix] फ़ोटो जाँच नहीं हो पाई: {type(e).__name__}", flush=True)
-    return True
+        print(f"  [photo_fix] जाँच में दिक्कत: {type(e).__name__}", flush=True)
+    return False
+
+
+def _download(url, path):
+    """फ़ोटो उतारता है; छोटी या खराब हो तो False"""
+    try:
+        import requests
+        from PIL import Image
+        r = requests.get(url, headers=UA, timeout=30)
+        r.raise_for_status()
+        im = Image.open(io.BytesIO(r.content)).convert("RGB")
+        if min(im.size) < 400:
+            return False
+        im.save(path, "JPEG", quality=93)
+        return True
+    except Exception:
+        return False
+
+
+def _wiki(subject, path):
+    """1. Wikipedia पन्ने की मुख्य (मुफ़्त लाइसेंस वाली) फ़ोटो"""
+    import requests
+    r = requests.get("https://en.wikipedia.org/w/api.php", headers=UA, timeout=30, params={
+        "action": "query", "format": "json", "generator": "search", "gsrsearch": subject,
+        "gsrlimit": 1, "prop": "pageimages", "piprop": "thumbnail|name", "pithumbsize": 1280,
+        "pilicense": "free"})
+    for page in r.json().get("query", {}).get("pages", {}).values():
+        url = page.get("thumbnail", {}).get("source")
+        if url and _download(url, path):
+            return "Wikimedia Commons: " + page.get("pageimage", "")
+    return None
+
+
+def _commons(subject, path):
+    """2. Wikimedia Commons में खोज"""
+    import requests
+    r = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=30, params={
+        "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
+        "gsrsearch": subject + " filetype:bitmap", "gsrlimit": 6, "prop": "imageinfo",
+        "iiprop": "url", "iiurlwidth": 1280})
+    pages = r.json().get("query", {}).get("pages", {}).values()
+    for page in sorted(pages, key=lambda p: p.get("index", 0)):
+        url = page.get("imageinfo", [{}])[0].get("thumburl")
+        if url and _download(url, path) and _matches(path, subject):
+            return "Wikimedia Commons: " + page.get("title", "")
+    return None
+
+
+def _ddg(subject, path):
+    """3. DuckDuckGo इमेज खोज"""
+    from ddgs import DDGS
+    for item in list(DDGS().images(subject + " photo", max_results=8)):
+        if _download(item.get("image", ""), path) and _matches(path, subject):
+            return item.get("url", "")
+    return None
 
 
 def _patch():
@@ -124,23 +176,35 @@ def _wrap(finder):
     def pick_media(*args, **kw):
         director = args[16] if len(args) > 16 else {}
         if not isinstance(director, dict) or director.get("enabled", True):
-            return original(*args, **kw)              # सामान्य वीडियो में पुरानी जाँच ही चलेगी
+            return original(*args, **kw)
         subject = args[0][0]
-        for n in range(4):
-            a = list(args)
-            a[4] = args[4] + n * 100                  # हर कोशिश की अलग फ़ाइल
-            media = original(*a, **kw)
-            if not media or media["kind"] != "image" or _matches(media["path"], subject):
+        path = os.path.join(str(args[3]), "found.jpg")
+        for source in (_wiki, _commons, _ddg):
+            try:
+                credit = source(subject, path)
+            except Exception as e:
+                print(f"  [photo_fix] {source.__name__[1:]} नहीं चला: {type(e).__name__}", flush=True)
+                continue
+            if credit is not None:
+                print(f"  [photo_fix] फ़ोटो मिली: {source.__name__[1:]} ({subject})", flush=True)
+                return {"path": path, "kind": "image", "credit": credit}
+            print(f"  [photo_fix] {source.__name__[1:]} पर सही फ़ोटो नहीं", flush=True)
+        try:
+            media = original(*args, **kw)
+            if media and media["kind"] == "image" and _matches(media["path"], subject):
                 return media
-            print(f"  [photo_fix] बेमेल फ़ोटो हटाई ({subject}), दूसरी ढूँढ रहे हैं", flush=True)
-        return None
+        except Exception as e:
+            print(f"  [photo_fix] पुरानी खोज नहीं चली: {type(e).__name__}", flush=True)
+        from PIL import Image
+        Image.new("RGB", (1080, 1920), (30, 45, 100)).save(path)
+        print(f"  [photo_fix] कहीं फ़ोटो नहीं मिली ({subject}), सादा बैकग्राउंड", flush=True)
+        return {"path": path, "kind": "image", "credit": ""}
 
     finder.pick_media = pick_media
     finder._checked = True
 
 
 def _hooked(path, *args, **kw):
-    # हर वीडियो स्क्रिप्ट शुरू में 'work' फ़ोल्डर साफ़ करती है, तब तक सारे हिस्से लोड हो चुके होते हैं
     if os.path.basename(str(path)) == "work":
         try:
             _patch()
