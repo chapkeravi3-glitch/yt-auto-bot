@@ -214,3 +214,78 @@ def _hooked(path, *args, **kw):
 
 
 shutil.rmtree = _hooked
+# ---- सुधार 2: चालू Gemini मॉडल, और जाँच बंद हो तब भी भरोसे वाली फ़ोटो ----
+def _matches(path, subject):
+    """True = सही, False = बेमेल, None = जाँच नहीं हो पाई"""
+    try:
+        import requests
+        from PIL import Image
+        im = Image.open(path).convert("RGB")
+        im.thumbnail((640, 640))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=85)
+        key = os.environ["GEMINI_API_KEY"].strip()
+        ask = (f'Is this a picture (photo, painting or statue) that fits "{subject}"? Answer NO for '
+               "unrelated things, advertisements, collages, logos or large text. Reply only YES or NO.")
+        body = {"contents": [{"parts": [{"text": ask}, {"inline_data": {
+            "mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}}]}]}
+        main = sys.modules.get("main") or sys.modules.get("__main__")
+        lister = getattr(main, "list_gemini_models", None)
+        models = (lister(key)[:4] if lister else []) + ["gemini-flash-lite-latest", "gemini-flash-latest"]
+        for model in models:
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                  params={"key": key}, json=body, timeout=45)
+                if r.status_code == 200:
+                    parts = r.json()["candidates"][0]["content"]["parts"]
+                    return "".join(p.get("text", "") for p in parts).strip().upper().startswith("YES")
+                print(f"  [photo_fix] जाँच नहीं हुई: {model} {r.status_code}", flush=True)
+            except Exception as e:
+                print(f"  [photo_fix] जाँच में दिक्कत: {model} {type(e).__name__}", flush=True)
+    except Exception as e:
+        print(f"  [photo_fix] जाँच में दिक्कत: {type(e).__name__}", flush=True)
+    return None
+
+
+def _download(url, path):
+    try:
+        import requests
+        from PIL import Image
+        r = requests.get(url, headers=UA, timeout=30)
+        if r.status_code == 429:
+            import time
+            time.sleep(10)
+            r = requests.get(url, headers=UA, timeout=30)
+        r.raise_for_status()
+        im = Image.open(io.BytesIO(r.content)).convert("RGB")
+        if min(im.size) < 250:
+            print(f"  [photo_fix] फ़ोटो बहुत छोटी: {im.size}", flush=True)
+            return False
+        im.save(path, "JPEG", quality=93)
+        return True
+    except Exception as e:
+        print(f"  [photo_fix] डाउनलोड नहीं हुआ: {str(e)[:120]}", flush=True)
+        return False
+
+
+def _commons(subject, path):
+    """Commons खोज। जाँच बंद हो तो वही फ़ोटो लो जिसके नाम में विषय लिखा हो"""
+    import requests
+    words = [w.strip(",.()").lower() for w in subject.split() if len(w.strip(",.()")) > 3]
+    main_word = words[0] if words else subject.lower()
+    r = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=30, params={
+        "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
+        "gsrsearch": subject.split(",")[0] + " filetype:bitmap", "gsrlimit": 8,
+        "prop": "imageinfo", "iiprop": "url", "iiurlwidth": 1280})
+    if r.status_code != 200:
+        print(f"  [photo_fix] Commons ने {r.status_code} दिया", flush=True)
+        return None
+    pages = r.json().get("query", {}).get("pages", {}).values()
+    for page in sorted(pages, key=lambda p: p.get("index", 0)):
+        title = page.get("title", "")
+        url = page.get("imageinfo", [{}])[0].get("thumburl")
+        if url and _download(url, path):
+            ok = _matches(path, subject)
+            if ok or (ok is None and main_word in title.lower()):
+                return "Wikimedia Commons: " + title
+    return None
