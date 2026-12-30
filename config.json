@@ -7,24 +7,31 @@
   "channels": {
     "fact": {
       "name": "Fact India",
-      "niche": "Surprising true facts about India, science, history, space, human body and the world, explained through the latest news",
+      "niche": "Surprising true facts about India and the world: history, science, human body, animals, nature, geography, inventions, records and space, explained through the latest news",
       "themes": [
         "Indian history facts",
-        "science facts",
-        "space and planets",
+        "mysteries of ancient India",
         "human body",
         "animals and nature",
+        "science in daily life",
         "famous places of India",
+        "geography",
         "inventions",
         "world records",
-        "geography"
+        "technology facts",
+        "food and culture facts",
+        "space and planets"
       ],
       "news_queries": [
-        "ISRO space India",
-        "science discovery",
+        "India history archaeology discovery",
+        "new species wildlife India",
+        "health human body research",
         "India world record",
-        "NASA space news",
-        "India history archaeology"
+        "new technology invention",
+        "nature environment unusual news",
+        "heritage temple fort India",
+        "science discovery",
+        "ISRO NASA space news"
       ],
       "use_news": true,
       "voice": "hi-IN-MadhurNeural",
@@ -39,7 +46,7 @@
       "visual_anchor": [],
       "generic_queries": [],
       "use_trends": true,
-      "focus_rule": "FOCUS: pick a trending topic of today (science, space, India, world records, discoveries) and explain the surprising facts behind it.",
+      "focus_rule": "FOCUS: keep variety. Prefer history, human body, animals, nature, geography, India places, inventions and records. Choose a space/ISRO/NASA topic ONLY if it is very big news today. Explain the surprising facts behind the topic.",
       "gemini_voice": "Charon",
       "library_category": "fact",
       "fallback_folder": "places",
@@ -75,15 +82,16 @@
     },
     "movies": {
       "name": "Movies",
-      "niche": "Trending Indian film and entertainment news for Indian audience: Bollywood, South Indian cinema, Indian OTT and web series, new releases, trailers, box office collections, celebrity news",
+      "niche": "Trending Indian film and entertainment news for Indian audience: Bollywood, South Indian cinema, Marathi and Bhojpuri films, Indian OTT and web series, TV shows, new releases, trailers, box office collections, songs, celebrity news",
       "themes": [
         "Bollywood classic films trivia",
-        "Hollywood blockbuster facts",
-        "behind the scenes of famous movies",
-        "box office records",
-        "legendary actors and directors career facts",
-        "movie making techniques",
-        "iconic film songs history"
+        "South Indian blockbuster facts",
+        "behind the scenes of famous Indian movies",
+        "Indian box office records",
+        "legendary Indian actors and directors",
+        "iconic Hindi film songs history",
+        "popular Indian web series",
+        "popular Indian TV shows"
       ],
       "news_queries": [
         "बॉलीवुड नई फिल्म",
@@ -91,7 +99,10 @@
         "फिल्म ट्रेलर रिलीज़",
         "साउथ फिल्म बॉक्स ऑफिस",
         "OTT नई वेब सीरीज़",
-        "बॉलीवुड सितारे खबर"
+        "बॉलीवुड सितारे खबर",
+        "नया फिल्मी गाना रिलीज़",
+        "टीवी शो बिग बॉस खबर",
+        "मराठी भोजपुरी नई फिल्म"
       ],
       "use_news": true,
       "voice": "hi-IN-MadhurNeural",
@@ -108,7 +119,6 @@
         "film",
         "movie",
         "bollywood",
-        "hollywood",
         "actor"
       ],
       "generic_queries": [
@@ -120,7 +130,7 @@
         "film set director"
       ],
       "use_trends": true,
-      "focus_rule": "FOCUS: Indian audience. Choose Bollywood, South Indian (Telugu/Tamil/Malayalam/Kannada) films, Indian OTT/web series or Indian TV/film stars. Pick Hollywood ONLY if it is trending in India today. Prefer what is trending TODAY: new release, trailer, box office collection, award, celebrity news, controversy. Never choose old trivia while a trending item exists.",
+      "focus_rule": "FOCUS: Indian audience. Choose Bollywood, South Indian (Telugu/Tamil/Malayalam/Kannada), Marathi or Bhojpuri films, Indian OTT/web series, TV shows or stars. Pick Hollywood ONLY if it is trending in India today. Prefer what is trending TODAY: new release, trailer, box office collection, song, award, celebrity news. Never state rumours as fact. Never choose old trivia while a trending item exists.",
       "gemini_voice": "Puck",
       "library_category": "movies",
       "fallback_folder": "cinema",
@@ -132,22 +142,18 @@
         "Gateway of India",
         "Marine Drive, Mumbai",
         "Juhu Beach",
-        "Hollywood Sign",
-        "TCL Chinese Theatre",
-        "Dolby Theatre",
-        "Hollywood Walk of Fame",
-        "Palais des Festivals et des Congrès",
-        "Universal Studios Hollywood",
-        "Paramount Pictures",
-        "Walt Disney Studios (Burbank)",
-        "Pinewood Studios",
-        "Cinecittà"
+        "Prasads Multiplex",
+        "Maratha Mandir"
       ]
     },
     "cricket": {
       "name": "Cricket",
-      "niche": "Latest cricket news plus cricket history, records, legendary players, World Cup and IPL moments, verified stats and stories",
+      "niche": "Latest cricket news for men and women: international, IPL, WPL and Indian domestic cricket (Ranji Trophy, Vijay Hazare, Syed Mushtaq Ali, Duleep, Under-19), plus history, records and verified stats",
       "themes": [
+        "India women's cricket memorable moments",
+        "women cricket records and legends",
+        "Ranji Trophy history and records",
+        "Indian domestic cricket stars",
         "cricket world cup history",
         "legendary batsmen records",
         "great bowlers and spells",
@@ -159,6 +165,16 @@
         "famous stadiums"
       ],
       "news_queries": [
+        "India women cricket match",
+        "महिला क्रिकेट टीम मैच",
+        "Ranji Trophy",
+        "रणजी ट्रॉफी मैच",
+        "Vijay Hazare Trophy",
+        "Syed Mushtaq Ali Trophy",
+        "Duleep Trophy",
+        "India Under-19 cricket",
+        "Smriti Mandhana Harmanpreet Kaur",
+        "WPL women's cricket",
         "India cricket team",
         "IPL",
         "cricket record",
@@ -189,7 +205,7 @@
         "cricket pitch ground"
       ],
       "use_trends": true,
-      "focus_rule": "FOCUS: whatever is trending in cricket TODAY (India matches, IPL, records, player news). Prefer news over old history.",
+      "focus_rule": "FOCUS: whatever is trending in cricket TODAY: men's, women's and Indian domestic (Ranji, Vijay Hazare, Syed Mushtaq Ali, Duleep, Under-19). Give women's and domestic matches real priority, not only star men players. Use the correct players' names and photos for each story, never men's photos for women's stories. Use only scores and stats present in the news. Prefer news over old history.",
       "gemini_voice": "Orus",
       "library_category": "cricket",
       "use_context": true,
