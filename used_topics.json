@@ -65,7 +65,8 @@
   "ISRO का 95 मीटर लंबा रॉकेट: Project Soorya का सच!",
   "stat: Deepti Sharma",
   "भारत में मिली बिजली से तेज़ शिकारी चींटी! Trap Jaw Ant",
-  "400 KG बेकार ब्लेड से बनाया World Record! भारत के ब्लेड मैन"
+  "400 KG बेकार ब्लेड से बनाया World Record! भारत के ब्लेड मैन",
+  "stat: Vaibhav Sooryavanshi"
  ],
  "movies": [
   "Jurassic Park में डायनासोर की आवाज़ें कैसे बनीं? 🦖",
@@ -197,6 +198,7 @@
   "IND W vs SA W: करो या मरो मैच में टीम इंडिया हारी, 2-1 से गंवाई सीरीज"
  ],
  "_stat_style": {
-  "cricket": "sidebar"
+  "cricket": "sidebar",
+  "fact": "guess"
  }
 }
