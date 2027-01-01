@@ -68,7 +68,8 @@
   "400 KG बेकार ब्लेड से बनाया World Record! भारत के ब्लेड मैन",
   "stat: Vaibhav Sooryavanshi",
   "पुरी के तट पर आई 40 फीट की विशाल Whale Shark! 🌊",
-  "जोधपुर में बनी 17 फीट ऊंची पगड़ी, लगा 1 लाख मीटर कपड़ा!"
+  "जोधपुर में बनी 17 फीट ऊंची पगड़ी, लगा 1 लाख मीटर कपड़ा!",
+  "stat: Virat Kohli"
  ],
  "movies": [
   "Jurassic Park में डायनासोर की आवाज़ें कैसे बनीं? 🦖",
@@ -207,7 +208,7 @@
  ],
  "_stat_style": {
   "cricket": "counter",
-  "fact": "guess",
+  "fact": "sidebar",
   "movies": "guess"
  }
 }
