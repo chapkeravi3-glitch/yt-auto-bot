@@ -140,7 +140,8 @@
   "King vs Irandu Vaanam: मामिता बैजू ने शाहरुख की फिल्म को पछाड़ा?",
   "stat: Ajay Devgn",
   "मसूरी में प्रभास का न्यू ईयर! 'Spirit' की शूटिंग शुरू 🔥",
-  "King Box Office Day 8: 400 Cr पार, फिर भी क्यों घटी कमाई?"
+  "King Box Office Day 8: 400 Cr पार, फिर भी क्यों घटी कमाई?",
+  "stat: Robert Downey Jr."
  ],
  "cricket": [
   "अनिल कुंबले का वो ऐतिहासिक स्पेल! जब पाकिस्तान के 10 के 10 विकेट चटकाए",
@@ -209,6 +210,6 @@
  "_stat_style": {
   "cricket": "counter",
   "fact": "sidebar",
-  "movies": "guess"
+  "movies": "sidebar"
  }
 }
